@@ -10,11 +10,10 @@ const row = (...parts) => {
 };
 const fill = (id, rows) => $(id).replaceChildren(...(rows.length ? rows : [make("li", text("nothing"))]));
 
-function render({ paused, connected, askNew, allowJs, sites, journal, pairing, badKey }) {
+function render({ paused, connected, askNew, sites, journal, pairing, badKey }) {
   $("status").textContent = text(badKey ? "notKey" : paused ? "off" : pairing === "none" ? "needKey" : pairing === "wrong" ? "wrongKey" : connected ? "connected" : "waiting");
   $("on").checked = !paused;
   $("askNew").checked = askNew;
-  $("allowJs").checked = allowJs;
   $("pair").open = pairing !== "ok";
   if (!badKey) $("key").value = "";
 
@@ -35,7 +34,6 @@ function render({ paused, connected, askNew, allowJs, sites, journal, pairing, b
 
 $("on").addEventListener("change", (e) => tell("paused", !e.target.checked));
 $("askNew").addEventListener("change", (e) => tell("askNew", e.target.checked));
-$("allowJs").addEventListener("change", (e) => tell("allowJs", e.target.checked));
 $("clear").addEventListener("click", () => tell("clearJournal"));
 document.querySelector("form").addEventListener("submit", (e) => {
   e.preventDefault();

@@ -116,7 +116,6 @@ const DETAIL = {
   navigate: (a) => String(a.url).split(/[?#]/)[0],
   tabs_find: (a) => a.query,
   find: (a) => a.query,
-  javascript_tool: (a) => a.text,
   file_upload: (a) => a.files?.map((f) => f.name).join(", "),
   key: (a) => a.text,
   type: (a) => a.text?.length,
@@ -157,7 +156,6 @@ async function menu({ ui, value }) {
   let badKey = false;
   if (ui === "paused") setPaused(value);
   if (ui === "askNew") askNew = value;
-  if (ui === "allowJs") allowJs = value;
   if (ui === "forget") {
     delete sites[value];
     once.delete(value);
@@ -174,12 +172,12 @@ async function menu({ ui, value }) {
     }
   if (ui !== "get") saveSettings();
   const now = [...once].filter(([, used]) => Date.now() - used < ONCE).map(([site]) => [site, "once"]);
-  return { paused, connected, askNew, allowJs, sites: { ...Object.fromEntries(now), ...sites }, journal, badKey, pairing: !key ? "none" : wrongKey ? "wrong" : "ok" };
+  return { paused, connected, askNew, sites: { ...Object.fromEntries(now), ...sites }, journal, badKey, pairing: !key ? "none" : wrongKey ? "wrong" : "ok" };
 }
 
 (async () => {
   const saved = await browser.storage.local.get();
-  ({ paused = false, askNew = true, allowJs = false, sites = {}, journal = [] } = saved);
+  ({ paused = false, askNew = true, sites = {}, journal = [] } = saved);
   if (saved.key) key = await importKey(saved.key).catch(() => null);
   for (;;) {
     if (!paused) await listen().catch(() => {});
@@ -191,13 +189,12 @@ async function menu({ ui, value }) {
 // ---------- which sites Claude may use: the user decides, and this is the access boundary ----------
 
 let askNew = true; // false: the user allowed all sites except the refused ones
-let allowJs = false; // javascript_tool can do anything on a page, so the user turns it on
 let sites = {}; // site -> "allow" | "deny"
 const once = new Map(); // site -> time of last use
 const asking = new Map(); // site -> promise of the answer
 const answers = new Map(); // id of the question's window -> resolve
 
-const saveSettings = () => browser.storage.local.set({ askNew, allowJs, sites });
+const saveSettings = () => browser.storage.local.set({ askNew, sites });
 
 /** The unit of permission. "" for an empty tab. mail.google.com and google.com are different sites on purpose. */
 function siteOf(url) {
@@ -565,14 +562,6 @@ const tools = {
   async get_page_text({ tabId, max_chars }) {
     const tab = await useTab(tabId);
     return cut(`${tab.title}\n${tab.url}\n\n${await send(tabId, { cmd: "text" })}`, max_chars);
-  },
-
-  async javascript_tool({ tabId, text }) {
-    if (!allowJs) throw new Error("The user has not allowed Claude to run code. Use the other tools. If the task is impossible without code, explain why and ask the user to turn it on in the Foxmate menu.");
-    await useTab(tabId);
-    const r = await send(tabId, { cmd: "js", text });
-    await settle(tabId);
-    return cut(r);
   },
 
   async read_console_messages({ tabId, pattern, onlyErrors, limit = 100 }) {

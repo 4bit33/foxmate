@@ -630,7 +630,7 @@ if (!globalThis.claudeBridge) {
     return `Attached ${files.map((f) => f.name).join(", ")}`;
   }
 
-  // ---------- page JavaScript and console ----------
+  // ---------- console ----------
 
   const show = (v) => {
     v = v?.wrappedJSObject ?? v;
@@ -643,19 +643,6 @@ if (!globalThis.claudeBridge) {
       return Object.prototype.toString.call(v);
     }
   };
-
-  async function runJs({ text }) {
-    const parses = (src) => { try { eval(`if (0) { ${src}\n}`); return true; } catch { return false; } }; // never runs src
-    const expr = `(async () => (${text}\n))()`;
-    const code = parses(text) ? text : parses(expr) ? expr : `(async () => { ${text}\n})()`;
-    try {
-      let allowed = true;
-      try { window.eval("1"); } catch { allowed = false; } // the page's CSP
-      return show(await (allowed ? window.eval(code) : (0, eval)(code)));
-    } catch (e) {
-      throw new Error(show(e));
-    }
-  }
 
   const logs = [];
   const log = (level, args) => {
@@ -683,7 +670,6 @@ if (!globalThis.claudeBridge) {
     viewport: () => ({ w: innerWidth, h: innerHeight, x: scrollX, y: scrollY }),
     read_page: readPage,
     text: () => (document.querySelector("main, [role=main]") ?? (document.querySelectorAll("article").length === 1 ? document.querySelector("article") : document.body))?.innerText ?? "",
-    js: runJs,
     console: () => logs,
     form_input: formInput,
     file_upload: fileUpload,

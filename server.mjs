@@ -209,7 +209,6 @@ const TOOLS = [
     value: { type: ["string", "number", "boolean"], description: "Boolean for checkboxes; option value or text for selects; YYYY-MM-DD for dates" },
   }, ["tabId", "ref", "value"]),
   tool("get_page_text", "Read the page text", "Visible text of the page, main content first.", { tabId, max_chars: num("Output limit, default 50000") }, ["tabId"]),
-  tool("javascript_tool", "Run code in the page", "Off until the user turns it on in the Foxmate menu; use the other tools first. Runs JavaScript in the page and returns the last expression (promises are awaited; top-level await works, with an explicit return if there are several statements). If the page's CSP forbids eval it runs in the extension's sandbox: full DOM, page variables only via window.wrappedJSObject.", { tabId, text: str("JavaScript code") }, ["tabId", "text"]),
   tool("read_console_messages", "Read the console", "Console output and uncaught errors of the current page since Claude started using the tab. On a page opened by a click the very first messages can be missing: open it with navigate to be sure.", {
     tabId,
     pattern: str("Case-insensitive regular expression to filter messages"),
@@ -278,7 +277,7 @@ const methods = {
   initialize: (p) => ({
     protocolVersion: p.protocolVersion,
     capabilities: { tools: {} },
-    serverInfo: { name: "foxmate", version: "3.0.0" },
+    serverInfo: { name: "foxmate", version: "3.1.0" },
     instructions: INSTRUCTIONS,
   }),
   ping: () => ({}),

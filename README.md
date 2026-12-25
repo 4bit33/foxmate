@@ -50,7 +50,6 @@ Firefox asks you about every new site:
 
 - **Key.** Everything between Claude Code and the extension is encrypted. Without the key another program cannot control Firefox, read your pages or repeat an old command. The key is in the file `.foxmate-key` in your home folder. It does not stop a program that can read all your files: that program can read the key, and your Firefox profile too.
 - **Passwords, one-time codes and payment cards.** Claude does not fill in these fields and does not see their contents in the page text. Fields that the page does not mark are recognised by name, so mistakes are possible. On a screenshot Claude sees what you see.
-- **Code** on pages is off until you turn it on in the menu. It can get around the protection of fields.
 - **Journal.** "What Claude did" in the menu lists the last 300 actions. It never includes typed text and never leaves Firefox.
 - A page can contain text that tries to give Claude orders. Claude is told to treat it as data, but no such defence is perfect. Watch what it does on important sites.
 

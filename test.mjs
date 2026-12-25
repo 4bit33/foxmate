@@ -210,17 +210,26 @@ try {
     assert.match(await m.text(), /Claude Code is connected/);
     if (process.env.SHOT) await writeFile(process.env.SHOT.replace(".png", "-key.png"), Buffer.from((await bidi("browsingContext.captureScreenshot", { context: m.context })).data, "base64"));
     await call("tabs_context_mcp");
-    r = await raw("javascript_tool", { tabId: 1, text: "1" });
-    assert(r.isError && /has not allowed Claude to run code/.test(r.content[0].text), r.content[0].text);
-    await m.press("#allowJs"); // the steps below use it to look at pages
   });
-  console.log("ok    nothing works without the right key; running code is off by default");
+  console.log("ok    nothing works without the right key");
 
   await evaluate(mainWindow, "window.flashes = 0; window.getAttention = () => { flashes++; }; window.elsewhere = Services.ww.openWindow(null, 'about:blank', '_blank', 'chrome,width=90,height=90', null); 1");
   for (let i = 0; i < 40 && (await evaluate(mainWindow, "Services.focus.activeWindow === window")); i++) await sleep(50);
+  // Looks at a page past Foxmate. text is an expression, or statements with return.
+  const inPage = async (context, text) => {
+    let body = text;
+    try { body = new Function(`return async () => (${text}\n)`) && `return (${text}\n)`; } catch {}
+    const r = await bidi("script.evaluate", { target: { context }, awaitPromise: true, expression: `(async () => { ${body}\n})().then((result) => typeof result === "string" ? result : String(JSON.stringify(result)))` });
+    assert(r.type === "success", r.exceptionDetails?.text);
+    return r.result.value;
+  };
+  const contexts = async () => (await bidi("browsingContext.getTree", { maxDepth: 0 })).contexts.map((c) => c.context);
+  const old = await contexts();
   const [{ tabId: front, active }] = JSON.parse(await call("tabs_context_mcp", { createIfEmpty: true }));
+  const frontPage = (await contexts()).find((c) => !old.includes(c));
   const { tabId } = JSON.parse(await call("tabs_create_mcp")); // most steps run in this background tab
-  const js = (text) => call("javascript_tool", { tabId, text });
+  const page = (await contexts()).find((c) => ![...old, frontPage].includes(c));
+  const js = (text) => inPage(page, text);
   const act = (action, more) => call("computer", { tabId, action, ...more });
   const refOf = async (query) => {
     const r = await call("find", { tabId, query });
@@ -234,16 +243,16 @@ try {
 
   // The first tab is on screen, so there is a cursor and smooth scrolling in it.
   const at = { tabId: front };
-  const jsFront = (text) => call("javascript_tool", { ...at, text });
+  const jsFront = (text) => inPage(frontPage, text);
   const frontRef = async (query) => /\[(ref_\w+)\]/.exec(await call("find", { ...at, query }))?.[1] ?? assert.fail(`find ${query}`);
   const contextOf = async (end) => (await bidi("browsingContext.getTree", {})).contexts.find((c) => c.url.endsWith(end));
   // centre and number of cursor-coloured pixels inside box
-  const orange = async (b64, type, box) => JSON.parse(await call("javascript_tool", { tabId, text: `
+  const orange = async (b64, type, box) => JSON.parse(await js(`
     const bmp = await createImageBitmap(await (await fetch("data:image/${type};base64,${b64}")).blob());
     const c = new OffscreenCanvas(bmp.width, bmp.height).getContext("2d"); c.drawImage(bmp, 0, 0);
     const [x0, y0, x1, y1] = ${JSON.stringify(box)}; const d = c.getImageData(0, 0, bmp.width, bmp.height).data; let n = 0, top = 1e9, left = 1e9;
     for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = (y * bmp.width + x) * 4; if (Math.abs(d[i]-217) + Math.abs(d[i+1]-119) + Math.abs(d[i+2]-87) < 40) { n++; top = Math.min(top, y); left = Math.min(left, x); } }
-    return JSON.stringify({ n, top, left });` }));
+    return JSON.stringify({ n, top, left });`));
 
   await step("every text exists in both languages", async () => {
     const read = (f) => readFile(join(HERE, "extension", f), "utf8");
@@ -254,6 +263,10 @@ try {
     for (const f of ["popup.html", "ask.html", "popup.js"]) for (const m of (await read(f)).matchAll(/data-i18n="(\w+)"|text\("(\w+)"/g)) used.push(m[1] ?? m[2]);
     assert.deepEqual(used.filter((k) => !en[k]), []);
     assert(tools.every((t) => t.annotations.title && t.annotations.readOnlyHint !== t.annotations.destructiveHint || !t.annotations.destructiveHint));
+  });
+  await step("one version number everywhere", async () => {
+    const versions = await Promise.all(["extension/manifest.json", ".claude-plugin/plugin.json"].map(async (f) => JSON.parse(await readFile(join(HERE, f), "utf8")).version));
+    assert.deepEqual(versions, Array(2).fill((await server.rpc("initialize", { protocolVersion: "2025-06-18" })).result.serverInfo.version));
   });
   await step("web pages and plain requests cannot reach the hub", async () => {
     const hit = (headers, path = "/call") => new Promise((ok) => http.request({ port: PORT, host: "127.0.0.1", method: "POST", path, headers }, (r) => ok(r.statusCode)).on("error", () => {}).end("{}")); // refused requests may end in a reset
@@ -306,14 +319,14 @@ try {
       await sleep(500); // the click ring fades
       return (await bidi("browsingContext.captureScreenshot", { context })).data;
     };
-    const rect = async (code) => JSON.parse(await call("javascript_tool", { ...at, text: `(()=>{const r=${code}.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})()` }));
+    const rect = async (code) => JSON.parse(await jsFront(`(()=>{const r=${code}.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})()`));
     const near = (seen, x, y) => assert(seen.n > 60 && Math.abs(seen.left - x) < 5 && Math.abs(seen.top - y) < 6, `${JSON.stringify(seen)} instead of ${x},${y}`);
 
     let png = await spot("press me");
     if (process.env.SHOT) await writeFile(process.env.SHOT, Buffer.from(png, "base64"));
     const [x, y, w, h] = await rect("b");
     near(await orange(png, "png", [40, 40, 1000, 500]), x + w / 2, y + h / 2);
-    assert.equal(await call("javascript_tool", { ...at, text: "hits" }), "1"); // the overlay does not swallow clicks
+    assert.equal(await jsFront("hits"), "1"); // the overlay does not swallow clicks
 
     png = await spot("inner button"); // inside a cross-origin iframe
     const [ix, iy] = await rect("i");
@@ -552,14 +565,6 @@ try {
     await call("file_upload", { tabId, ref: await refOf("upload"), paths: [p] });
     assert.equal(await js("uploaded"), "note.txt:text/plain:file body");
   });
-  await step("javascript_tool", async () => {
-    assert.equal(await js("window.secret"), '{"answer":42}');
-    assert.equal(await js("await Promise.resolve(7)"), "7");
-    assert.equal(await js("const a = await Promise.resolve(7); return a + 1"), "8");
-    assert.equal(await js("function f(){return 5}; f()"), "5");
-    assert.match((await raw("javascript_tool", { tabId, text: "nope.x" })).content[0].text, /ReferenceError|not defined/);
-    assert.match((await raw("javascript_tool", { tabId, text: "let = = 1" })).content[0].text, /SyntaxError/);
-  });
   await step("console and network", async () => {
     await call("navigate", { ...at, url: base + "/?log" }); // a page on screen starts faster than one in the background
     for (const tab of [at, { tabId }]) assert.match(await call("read_console_messages", tab), /\[log\] boot \{"a":1\}/);
@@ -646,14 +651,14 @@ try {
     await menu(async (m) => {
       await m.press("#log summary");
       const text = await m.text();
-      for (const re of [/Typed characters: 7/, /Pressed: Tab Tab/, /Went to: http:\/\/127\.0\.0\.1:\d+\/login/, /Clicked: button "Reveal"/, /Clicked: input "Email"/, /Typed characters \(failed\): 400/, /Ran code: p\.type/]) assert.match(text, re);
-      assert.doesNotMatch(text.replace(/Ran code.*?(?= \d+\/\d+\/\d\d, )/g, ""), /me@home/);
+      for (const re of [/Typed characters: 7/, /Pressed: Tab Tab/, /Went to: http:\/\/127\.0\.0\.1:\d+\/login/, /Clicked: button "Reveal"/, /Clicked: input "Email"/, /Typed characters \(failed\): 400/]) assert.match(text, re);
+      assert.doesNotMatch(text, /me@home/);
       if (process.env.SHOT) await writeFile(process.env.SHOT.replace(".png", "-log.png"), Buffer.from((await bidi("browsingContext.captureScreenshot", { context: m.context })).data, "base64"));
       await m.press("#clear");
       assert.match(await m.text(), /What Claude did Nothing yet/);
     });
   });
-  await step("strict CSP page", async () => { await open("/csp"); assert.equal(await js("document.getElementById('x').textContent"), "strict"); });
+  await step("strict CSP page", async () => { await open("/csp"); assert.match(await call("read_page", { tabId }), /strict/); });
   await step("stale ref and batch error are reported", async () => {
     assert.match((await raw("computer", { tabId, action: "left_click", ref: "ref_999" })).content[0].text, /no longer on the page/);
     const r = await raw("browser_batch", { actions: [{ name: "get_page_text", input: { tabId } }, { name: "nope", input: {} }] });

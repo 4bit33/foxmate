@@ -12,7 +12,7 @@ Foxmate has no servers, no accounts, no analytics and no ads. Its author receive
 - In Firefox: your decisions about sites, the settings, the key, and a journal of the last 300 actions (time, site, action; never the text that was typed). Clear the journal in the Foxmate menu. Removing the extension removes all of it.
 - In your home folder: the file `.foxmate-key` with the key that links Claude Code and the extension. You can delete it at any time; a new one is made when needed.
 
-**What Foxmate hides.** The contents of fields it recognises as passwords, one-time codes and payment cards are left out of the page text. They can still be seen on a screenshot if they are visible on the page, and by code if you allow Claude to run code.
+**What Foxmate hides.** The contents of fields it recognises as passwords, one-time codes and payment cards are left out of the page text. They can still be seen on a screenshot if they are visible on the page.
 
 Questions: [open an issue](https://github.com/4bit33/foxmate/issues).
 
@@ -30,6 +30,6 @@ Foxmate не має серверів, акаунтів, аналітики чи 
 - У Firefox: рішення щодо сайтів, налаштування, ключ і журнал останніх 300 дій (час, сайт, дія; надрукований текст не записується). Журнал можна очистити в меню Foxmate. Разом із розширенням видаляється все.
 - У домашній теці: файл `.foxmate-key` з ключем, який зв'язує Claude Code і розширення. Його можна видалити будь-коли, за потреби створиться новий.
 
-**Що Foxmate приховує.** Вміст полів, які він розпізнав як паролі, одноразові коди й картки, не потрапляє в текст сторінки. Його все ще видно на знімку екрана, якщо він видимий на сторінці, і для коду, якщо ти дозволив Claude запускати код.
+**Що Foxmate приховує.** Вміст полів, які він розпізнав як паролі, одноразові коди й картки, не потрапляє в текст сторінки. Його все ще видно на знімку екрана, якщо він видимий на сторінці.
 
 Питання: [створи звернення](https://github.com/4bit33/foxmate/issues).
