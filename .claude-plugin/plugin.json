@@ -7,6 +7,11 @@
   "homepage": "https://github.com/4bit33/foxmate",
   "repository": "https://github.com/4bit33/foxmate",
   "license": "MIT",
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://github.com/4bit33/foxmate#readme",
+  "supportUrl": "https://github.com/4bit33/foxmate/issues",
+  "privacyPolicyUrl": "https://github.com/4bit33/foxmate/blob/main/PRIVACY.md",
+  "network": { "hosts": ["127.0.0.1"] },
   "keywords": ["firefox", "browser", "automation", "mcp"],
   "mcpServers": {
     "foxmate": { "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/server.mjs"] }

@@ -48,6 +48,7 @@ Firefox asks you about every new site:
 
 ## Safety
 
+- **What it runs and sends.** The plugin runs one program on your computer, `server.mjs`, and creates one file, `.foxmate-key`. It opens your other files only to attach them to a page. Claude Code receives the text, screenshots and addresses of the pages it works on and sends them to Anthropic to answer you. Foxmate itself talks only to Firefox on the same computer: no analytics, no downloads.
 - **Key.** Everything between Claude Code and the extension is encrypted. Without the key another program cannot control Firefox, read your pages or repeat an old command. The key is in the file `.foxmate-key` in your home folder. It does not stop a program that can read all your files: that program can read the key, and your Firefox profile too.
 - **Passwords, one-time codes and payment cards.** Claude does not fill in these fields and does not see their contents in the page text. Fields that the page does not mark are recognised by name, so mistakes are possible. On a screenshot Claude sees what you see.
 - **Journal.** "What Claude did" in the menu lists the last 300 actions. It never includes typed text and never leaves Firefox.
