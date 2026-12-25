@@ -1,0 +1,14 @@
+{
+  "name": "foxmate",
+  "displayName": "Foxmate for Firefox",
+  "version": "3.0.0",
+  "description": "Lets Claude Code work in your own Firefox: read pages, click, type and take screenshots on the sites you allow. Needs the Foxmate extension in Firefox. Unofficial.",
+  "author": { "name": "4bit33", "url": "https://github.com/4bit33" },
+  "homepage": "https://github.com/4bit33/foxmate",
+  "repository": "https://github.com/4bit33/foxmate",
+  "license": "MIT",
+  "keywords": ["firefox", "browser", "automation", "mcp"],
+  "mcpServers": {
+    "foxmate": { "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/server.mjs"] }
+  }
+}

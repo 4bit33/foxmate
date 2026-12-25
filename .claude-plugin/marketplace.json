@@ -1,0 +1,8 @@
+{
+  "name": "foxmate",
+  "description": "Foxmate: Claude Code in your own Firefox",
+  "owner": { "name": "4bit33", "url": "https://github.com/4bit33" },
+  "plugins": [
+    { "name": "foxmate", "source": "./", "description": "Lets Claude Code work in your own Firefox, on the sites you allow. Unofficial." }
+  ]
+}

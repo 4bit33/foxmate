@@ -1,0 +1,33 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Foxmate</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 14px system-ui, sans-serif; margin: 0; padding: 14px 16px; width: 320px; }
+  summary { font-size: 13px; font-weight: 600; cursor: pointer; }
+  details { margin-top: 14px; }
+  details > :not(summary) { margin-top: 6px; }
+  p { margin: 0; opacity: .7; }
+  label { display: flex; gap: 8px; align-items: start; padding: 5px 0; }
+  small { display: block; opacity: .7; }
+  form { display: flex; gap: 6px; }
+  #key { flex: 1; min-width: 0; font: inherit; padding: 3px 6px; }
+  ul { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow: auto; }
+  li { display: flex; gap: 8px; align-items: center; padding: 3px 0; }
+  li span { flex: 1; overflow-wrap: anywhere; }
+  li em { font-style: normal; opacity: .7; }
+  button { font: inherit; border: 1px solid #8886; border-radius: 6px; background: #8882; color: inherit; cursor: pointer; padding: 2px 8px; }
+</style>
+<p id="status" role="status"></p>
+<label><input type="checkbox" id="on"> <span data-i18n="on"></span></label>
+<label><input type="checkbox" id="askNew"> <span data-i18n="askNew"></span></label>
+<label><input type="checkbox" id="allowJs"> <span><span data-i18n="allowJs"></span> <small data-i18n="allowJsHint"></small></span></label>
+<details id="pair">
+  <summary id="keyLabel" data-i18n="key"></summary>
+  <p data-i18n="keyHint"></p>
+  <form><input id="key" aria-labelledby="keyLabel" autocomplete="off" spellcheck="false" required><button data-i18n="save"></button></form>
+</details>
+<details open><summary data-i18n="sites"></summary><ul id="sites"></ul></details>
+<details id="log"><summary data-i18n="journal"></summary><ul id="journal"></ul><button id="clear" data-i18n="clear"></button></details>
+<script src="i18n.js"></script>
+<script src="popup.js"></script>
