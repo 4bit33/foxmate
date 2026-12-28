@@ -23,7 +23,7 @@ Claude Code у твоєму власному Firefox, з твоїми входа
 
        /plugin install foxmate --marketplace 4bit33/foxmate
 
-2. **Firefox.** У магазині додатків Firefox Foxmate ще немає. Завантаж цей репозиторій, відкрий `about:debugging#/runtime/this-firefox`, натисни **Завантажити тимчасовий додаток** і вибери `extension/manifest.json`. Після перезапуску Firefox тимчасові додатки зникають.
+2. **Firefox.** Встанови [Foxmate з магазину додатків Firefox](https://addons.mozilla.org/firefox/addon/foxmate-for-firefox/).
 3. **Ключ, один раз.** Попроси Claude зробити щось у Firefox. Він покаже ключ. Скопіюй його, натисни кнопку Foxmate у Firefox і встав у поле **Ключ**.
 
 ## Користування

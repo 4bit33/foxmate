@@ -23,7 +23,7 @@ You need [Claude Code](https://code.claude.com/docs/en/setup), Firefox 142 or ne
 
        /plugin install foxmate --marketplace 4bit33/foxmate
 
-2. **Firefox.** Foxmate is not in the Firefox add-on store yet. Download this repository, open `about:debugging#/runtime/this-firefox`, press **Load Temporary Add-on** and choose `extension/manifest.json`. Firefox forgets temporary add-ons when it restarts.
+2. **Firefox.** Install [Foxmate from the Firefox add-on store](https://addons.mozilla.org/firefox/addon/foxmate-for-firefox/).
 3. **Key, once.** Ask Claude to do something in Firefox. It shows you a key. Copy it, press the Foxmate button in Firefox and paste it under **Key**.
 
 ## Use
